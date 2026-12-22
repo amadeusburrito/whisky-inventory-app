@@ -1,0 +1,21 @@
+{
+  "expo": {
+    "name": "Stillroom",
+    "slug": "stillroom-inventory",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "platforms": [
+      "android",
+      "web"
+    ],
+    "android": {
+      "package": "com.stillroom.inventory"
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "static"
+    }
+  }
+}
