@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f5f1">
+  <title>Stillroom — Your collection</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f6f5f1;
+      --white: #fff;
+      --ink: #242a24;
+      --muted: #878a80;
+      --line: #e9e8e1;
+      --green: #475d4d;
+      --pale-green: #e8ede6;
+      --amber: #b98542;
+      --pale-amber: #f5eddf;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); }
+    button, input, select { font: inherit; }
+    .page { width: min(1120px, 100% - 40px); margin: 0 auto; padding: 22px 0 56px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; min-height: 48px; }
+    .brand { color: var(--ink); font-family: Georgia, serif; font-size: 24px; font-weight: 700; }
+    .private { color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: .16em; }
+    .intro { display: flex; justify-content: space-between; align-items: end; padding: 52px 0 32px; }
+    .eyebrow, .stat-label, .field-label { color: var(--green); font-size: 10px; font-weight: 750; letter-spacing: .15em; }
+    h1 { margin: 10px 0; font: 700 clamp(38px, 7vw, 64px)/.98 Georgia, serif; letter-spacing: -.04em; }
+    .subtitle { max-width: 430px; margin: 16px 0 0; color: var(--muted); font-size: 15px; line-height: 1.6; }
+    .stamp { display: grid; place-items: center; width: 116px; height: 116px; border: 1px solid #d9d4c8; border-radius: 50%; color: var(--green); }
+    .stamp small { font-size: 9px; font-weight: 700; letter-spacing: .18em; }
+    .stamp strong { font: 28px Georgia, serif; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .stat { min-height: 118px; padding: 18px 20px; border: 1px solid var(--line); border-radius: 14px; background: var(--white); }
+    .stat.low { background: var(--pale-amber); border-color: transparent; }
+    .stat-label { color: var(--muted); }
+    .stat.low .stat-label, .stat.low .stat-value { color: var(--amber); }
+    .stat-value { margin: 8px 0 2px; font: 34px Georgia, serif; }
+    .stat-detail { color: var(--muted); font-size: 12px; }
+    .shelf-heading { display: flex; justify-content: space-between; align-items: end; gap: 16px; margin: 42px 0 16px; }
+    h2 { margin: 0; font: 30px Georgia, serif; }
+    .count { margin: 6px 0 0; color: var(--muted); font-size: 13px; }
+    .button { display: inline-flex; align-items: center; justify-content: center; min-height: 42px; padding: 0 16px; border: 0; border-radius: 9px; background: var(--green); color: white; text-decoration: none; font-weight: 650; cursor: pointer; }
+    .button:hover { background: #35493b; }
+    .button.secondary { min-height: 36px; border: 1px solid var(--line); background: white; color: var(--green); }
+    .filters { display: grid; grid-template-columns: minmax(180px, 1fr) 190px auto; gap: 10px; margin-bottom: 18px; }
+    input, select { width: 100%; min-height: 44px; padding: 0 13px; border: 1px solid var(--line); border-radius: 9px; background: white; color: var(--ink); }
+    input:focus, select:focus { border-color: var(--green); outline: 2px solid #475d4d22; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .card { display: grid; grid-template-columns: 102px minmax(0, 1fr); gap: 16px; padding: 15px; border: 1px solid var(--line); border-radius: 14px; background: var(--white); }
+    .bottle { display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 142px; padding: 10px; border-radius: 10px; background: #a77a4b; color: white; text-align: center; }
+    .bottle-brand { font-size: 8px; font-weight: 750; letter-spacing: .12em; }
+    .bottle-name { margin: 11px 0; font: 700 14px Georgia, serif; overflow-wrap: anywhere; }
+    .bottle-region { font-size: 8px; letter-spacing: .12em; }
+    .details { min-width: 0; display: flex; flex-direction: column; }
+    .category { color: var(--green); font-size: 9px; font-weight: 750; letter-spacing: .14em; }
+    h3 { margin: 7px 0 4px; font: 700 20px Georgia, serif; overflow-wrap: anywhere; }
+    .origin, .meta { margin: 4px 0; color: var(--muted); font-size: 12px; line-height: 1.45; }
+    .stock-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; padding-top: 12px; }
+    .stock { color: var(--green); font-size: 10px; font-weight: 750; letter-spacing: .04em; }
+    .stock.low { color: var(--amber); }
+    .quantity { display: flex; align-items: center; gap: 6px; }
+    .qty-form { margin: 0; }
+    .qty-button { width: 32px; height: 32px; border: 0; border-radius: 8px; background: var(--pale-green); color: var(--green); font-size: 18px; cursor: pointer; }
+    .qty-button:disabled { color: #a0a198; cursor: default; }
+    .empty { grid-column: 1 / -1; padding: 42px 20px; border: 1px dashed #d4d2c8; border-radius: 14px; text-align: center; }
+    .empty p { color: var(--muted); }
+    .add-section { margin-top: 42px; padding: 26px; border: 1px solid var(--line); border-radius: 14px; background: var(--white); }
+    .add-section h2 { margin-bottom: 20px; }
+    .form-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .field { display: grid; align-content: start; gap: 7px; }
+    .field-label { color: var(--muted); }
+    .error { color: #a43e32; font-size: 12px; }
+    .global-errors { margin-bottom: 14px; padding: 12px; border-radius: 8px; background: #fce9e6; color: #8c2f26; }
+    .form-actions { margin-top: 18px; }
+    .footer { margin-top: 28px; color: var(--muted); font: italic 14px Georgia, serif; text-align: center; }
+    @media (max-width: 760px) {
+      .page { width: min(100% - 28px, 560px); padding-top: 14px; }
+      .intro { padding: 38px 0 26px; }
+      .stamp { display: none; }
+      .stats { gap: 7px; }
+      .stat { min-height: 104px; padding: 13px 10px; }
+      .stat-label { font-size: 8px; letter-spacing: .08em; }
+      .stat-value { font-size: 28px; }
+      .stat-detail { font-size: 10px; }
+      .shelf-heading { align-items: start; }
+      .shelf-heading .button { padding: 0 11px; font-size: 12px; }
+      .filters { grid-template-columns: 1fr 130px; }
+      .filters .button { grid-column: 1 / -1; }
+      .grid { grid-template-columns: 1fr; }
+      .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 420px) {
+      .private { font-size: 8px; letter-spacing: .1em; }
+      .card { grid-template-columns: 82px minmax(0, 1fr); gap: 10px; padding: 11px; }
+      .bottle { min-height: 132px; }
+      .origin, .meta { font-size: 11px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .add-section { padding: 18px; }
+    }
+  </style>
+</head>
+<body>
+<main class="page">
+  <header class="topbar">
+    <div class="brand">S &nbsp; stillroom</div>
+    <div class="private">YOUR PRIVATE CELLAR</div>
+  </header>
+
+  <section class="intro">
+    <div>
+      <div class="eyebrow">THE COLLECTION</div>
+      <h1>A good one,<br>kept close.</h1>
+      <p class="subtitle">A considered record of what you have, and what you love.</p>
+    </div>
+    <div class="stamp" aria-label="Established 2026">
+      <small>EST.</small><strong>2026</strong><small>SINGLE MALT</small>
+    </div>
+  </section>
+
+  <section class="stats" aria-label="Collection summary">
+    <div class="stat">
+      <div class="stat-label">BOTTLES ON HAND</div>
+      <div class="stat-value" th:text="${bottleCount}">18</div>
+      <div class="stat-detail">Across your collection</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">EXPRESSIONS</div>
+      <div class="stat-value" th:text="${expressionCount}">6</div>
+      <div class="stat-detail">Distinct bottles</div>
+    </div>
+    <div class="stat low">
+      <div class="stat-label">RUNNING LOW</div>
+      <div class="stat-value" th:text="${lowStockCount}">3</div>
+      <div class="stat-detail">Two bottles or fewer</div>
+    </div>
+  </section>
+
+  <section aria-labelledby="shelf-title">
+    <div class="shelf-heading">
+      <div>
+        <h2 id="shelf-title">On the shelf</h2>
+        <p class="count"><span th:text="${#lists.size(whiskies)}">6</span> expressions in view</p>
+      </div>
+      <a class="button" href="#add-whisky">+ Add a bottle</a>
+    </div>
+
+    <form class="filters" method="get" action="/">
+      <input type="search" name="search" th:value="${search}" placeholder="Search your collection" aria-label="Search collection">
+      <select name="category" aria-label="Filter by category">
+        <option value="" th:selected="${selectedCategory == ''}">All styles</option>
+        <option th:each="categoryOption : ${categories}"
+                th:value="${categoryOption.name()}"
+                th:text="${#strings.capitalize(#strings.toLowerCase(categoryOption.name()))}"
+                th:selected="${selectedCategory == categoryOption.name()}">Scotch</option>
+      </select>
+      <button class="button" type="submit">Search collection</button>
+    </form>
+
+    <div class="grid">
+      <article class="card" th:each="whisky, itemStat : ${whiskies}">
+        <div class="bottle" th:style="${'background-color: ' + (itemStat.index % 6 == 0 ? '#b4864e' : itemStat.index % 6 == 1 ? '#738278' : itemStat.index % 6 == 2 ? '#a75d3e' : itemStat.index % 6 == 3 ? '#9b8055' : itemStat.index % 6 == 4 ? '#83917b' : '#b77d49')}">
+          <div class="bottle-brand">STILLROOM</div>
+          <div class="bottle-name" th:text="${whisky.bottleName}">Highland Reserve</div>
+          <div class="bottle-region" th:text="${#strings.toUpperCase(#strings.substringBefore(whisky.region, ','))}">SPEYSIDE</div>
+        </div>
+        <div class="details">
+          <div class="category" th:text="${whisky.category.name()}">SCOTCH</div>
+          <h3 th:text="${whisky.bottleName}">Highland Reserve</h3>
+          <p class="origin"><span th:text="${whisky.distillery}">North Glen Distillery</span> · <span th:text="${whisky.region}">Speyside, Scotland</span></p>
+          <p class="meta">Age <span th:text="${whisky.age}">12</span> years · <span th:text="${#numbers.formatDecimal(whisky.abv, 1, 1)}">46.0</span>% ABV</p>
+          <p class="meta">Distilled <span th:text="${whisky.yearDistilled}">2007</span> · Released <span th:text="${whisky.yearReleased}">2019</span></p>
+          <div class="stock-row">
+            <span class="stock" th:classappend="${whisky.isLowStock} ? ' low' : ''">
+              <span th:text="${whisky.bottles == 0 ? 'OUT OF STOCK' : whisky.isLowStock ? 'LOW STOCK' : 'IN THE CELLAR'}">IN THE CELLAR</span>
+              · <span th:text="${whisky.bottles}">4</span>
+              <span th:text="${whisky.bottles == 1 ? 'bottle' : 'bottles'}">bottles</span>
+            </span>
+            <div class="quantity">
+              <form class="qty-form" method="post" th:action="@{/whiskies/{id}/bottles(id=${whisky.id})}">
+                <button class="qty-button" type="submit" name="change" value="-1"
+                        th:disabled="${whisky.bottles == 0}"
+                        th:attr="aria-label='Remove one ' + ${whisky.bottleName}">−</button>
+              </form>
+              <form class="qty-form" method="post" th:action="@{/whiskies/{id}/bottles(id=${whisky.id})}">
+                <button class="qty-button" type="submit" name="change" value="1"
+                        th:attr="aria-label='Add one ' + ${whisky.bottleName}">+</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </article>
+      <div class="empty" th:if="${#lists.isEmpty(whiskies)}">
+        <h2>Nothing on this shelf yet.</h2>
+        <p>Try another search, or add an expression to your collection.</p>
+        <a class="button" href="#add-whisky">Add your first bottle</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="add-section" id="add-whisky" aria-labelledby="add-title">
+    <h2 id="add-title">Add an expression</h2>
+    <form method="post" action="/whiskies" th:object="${form}">
+      <div class="global-errors" th:if="${#fields.hasGlobalErrors()}">
+        <p th:each="error : ${#fields.globalErrors()}" th:text="${error}">Check whisky details.</p>
+      </div>
+      <div class="form-grid">
+        <label class="field">
+          <span class="field-label">DISTILLERY</span>
+          <input th:field="*{distillery}" placeholder="e.g. North Glen Distillery" required>
+          <span class="error" th:errors="*{distillery}"></span>
+        </label>
+        <label class="field">
+          <span class="field-label">BOTTLE NAME</span>
+          <input th:field="*{bottleName}" placeholder="e.g. Highland Reserve" required>
+          <span class="error" th:errors="*{bottleName}"></span>
+        </label>
+        <label class="field">
+          <span class="field-label">YEAR RELEASED</span>
+          <input th:field="*{yearReleased}" type="number" min="1800" max="2100" required>
+          <span class="error" th:errors="*{yearReleased}"></span>
+        </label>
+        <label class="field">
+          <span class="field-label">YEAR DISTILLED</span>
+          <input th:field="*{yearDistilled}" type="number" min="1800" max="2100" required>
+          <span class="error" th:errors="*{yearDistilled}"></span>
+        </label>
+        <label class="field">
+          <span class="field-label">AGE (YEARS)</span>
+          <input th:field="*{age}" type="number" min="0" required>
+          <span class="error" th:errors="*{age}"></span>
+        </label>
+        <label class="field">
+          <span class="field-label">ABV (%)</span>
+          <input th:field="*{abv}" type="number" min="0.1" max="100" step="0.1" required>
+          <span class="error" th:errors="*{abv}"></span>
+        </label>
+        <label class="field">
+          <span class="field-label">REGION</span>
+          <input th:field="*{region}" placeholder="e.g. Speyside, Scotland" required>
+          <span class="error" th:errors="*{region}"></span>
+        </label>
+        <label class="field">
+          <span class="field-label">STYLE</span>
+          <select th:field="*{category}">
+            <option th:each="categoryOption : ${categories}"
+                    th:value="${categoryOption}"
+                    th:text="${#strings.capitalize(#strings.toLowerCase(categoryOption.name()))}">Scotch</option>
+          </select>
+          <span class="error" th:errors="*{category}"></span>
+        </label>
+        <label class="field">
+          <span class="field-label">BOTTLES ON HAND</span>
+          <input th:field="*{bottles}" type="number" min="0" required>
+          <span class="error" th:errors="*{bottles}"></span>
+        </label>
+      </div>
+      <div class="form-actions"><button class="button" type="submit">Add to collection</button></div>
+    </form>
+  </section>
+  <footer class="footer">A little patience makes for a better pour.</footer>
+</main>
+</body>
+</html>

@@ -1,29 +1,68 @@
 # Stillroom
 
-Stillroom is a whisky inventory app with two separate front ends:
+Stillroom is a Kotlin Spring Boot whisky inventory app with a server-rendered web interface and a JSON REST API. Inventory is stored in a local file-backed H2 database.
 
-- A native Android app in `android/`, implemented primarily in Kotlin with a small Java inventory model.
-- A web app in the repository root, implemented with Expo, React Native, and TypeScript.
+## Requirements
 
-The Android project uses the package name `com.stillroom.inventory` and requires JDK 17, Gradle 8.11.1, and Android SDK Platform 35. Open the `android/` directory in Android Studio with those tools configured, let Gradle sync, then run the `app` configuration on an emulator or device. Alternatively, from this directory run `gradle -p android installDebug` with Gradle and an Android SDK configured.
+- JDK 17 or newer
+- Gradle 8.12
 
-## Web app
+## Run locally
 
-Install Node.js `22.13+` (or `24.3+`) and npm, then run:
+From the project directory:
 
-```sh
-npm install
-npm run web
+```powershell
+gradle bootRun
 ```
 
-Use `npm run typecheck` to check the TypeScript source and `npm run build:web` to make a static web export.
+Open [http://localhost:8080](http://localhost:8080). The app seeds a sample collection the first time it starts and stores database files under `data/`.
 
-## Features
+To create a Gradle wrapper once Gradle is installed:
 
-- Search by whisky, distillery, region, or style
+```powershell
+gradle wrapper --gradle-version 8.12
+.\gradlew.bat bootRun
+```
+
+## Build and test
+
+```powershell
+gradle test
+gradle bootJar
+```
+
+The executable jar is written to `build/libs/`.
+
+## Inventory features
+
+- Search by whisky, distillery, region, or category
 - Filter by Scotch, Bourbon, Rye, and Japanese whisky
 - Add expressions and adjust bottle counts
-- Record distillery, bottle name, release year, distillation year, age, ABV, and bottle quantity
-- View bottle, expression, and low-stock totals
+- Track release and distillation years, age, ABV, region, and quantity
+- View total bottles, expressions, and low-stock expressions
 
-Both apps start with sample inventory. Changes are held in memory and reset when the app is restarted; persistence, authentication, and syncing are not included.
+## REST API
+
+- `GET /api/whiskies?search=...&category=SCOTCH` — list and filter inventory
+- `GET /api/whiskies/{id}` — retrieve one expression
+- `POST /api/whiskies` — add an expression
+- `PATCH /api/whiskies/{id}/bottles` — change its quantity
+- `DELETE /api/whiskies/{id}` — remove an expression
+
+Example request body for `POST /api/whiskies`:
+
+```json
+{
+  "bottleName": "Highland Reserve",
+  "distillery": "North Glen Distillery",
+  "yearReleased": 2019,
+  "yearDistilled": 2007,
+  "age": 12,
+  "abv": 46.0,
+  "region": "Speyside, Scotland",
+  "category": "SCOTCH",
+  "bottles": 4
+}
+```
+
+For `PATCH /api/whiskies/{id}/bottles`, send `{"change": 1}` or `{"change": -1}`.

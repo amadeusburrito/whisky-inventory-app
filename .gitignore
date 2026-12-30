@@ -1,8 +1,8 @@
-node_modules/
-.expo/
-dist/
-web-build/
-coverage/
-*.tsbuildinfo
-npm-debug.log*
+.gradle/
+build/
+out/
+data/*
+!data/.gitkeep
+*.iml
+.idea/
 .DS_Store
